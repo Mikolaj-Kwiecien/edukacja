@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mechanika Orbitalna, Prawa Keplera i Problem Trzech Ciał</title>
+    <style>
+        /* ==========================================================================
+           1. ZMIENNE CSS I SYSTEM DESIGNU (ASTROFIZYCZNY CIEMNY MOTYW)
+           ========================================================================== */
+        :root {
+            --bg-deep: #07090f;
+            --bg-surface: #0d121f;
+            --bg-glass: rgba(15, 22, 38, 0.72);
+            --bg-glass-hover: rgba(22, 32, 54, 0.85);
+            --border-glass: rgba(148, 163, 184, 0.14);
+            --border-accent: rgba(56, 189, 248, 0.35);
+            
+            --accent-gold: #f59e0b;
+            --accent-gold-glow: rgba(245, 158, 11, 0.35);
+            --accent-cyan: #38bdf8;
+            --accent-cyan-glow: rgba(56, 189, 248, 0.35);
+            --accent-rose: #fb7185;
+            --accent-emerald: #34d399;
+
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 22px;
+            --shadow-card: 0 20px 45px -15px rgba(0, 0, 0, 0.65);
+        }
+
+        /* ==========================================================================
+           2. RESET I PODSTAWOWA TYPOGRAFIA
+           ========================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.65;
+            overflow-x: hidden;
+        }
+
+        body {
+            background: 
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.06) 0%, transparent 45%),
+                radial-gradient(circle at 85% 35%, rgba(245, 158, 11, 0.05) 0%, transparent 45%),
+                var(--bg-deep);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            font-weight: 700;
+        }
+
+        p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        code, .math-inline {
+            font-family: var(--font-mono);
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--accent-cyan);
+            padding: 0.15em 0.45em;
+            border-radius: 6px;
+            font-size: 0.92em;
+        }
+
+        /* ==========================================================================
+           3. NAWIGACJA (STICKY NAVBAR + PROGRESS BAR + MOBILE MENU)
+           ========================================================================== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(7, 9, 15, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-glass);
+            transition: background 0.3s ease;
+        }
+
+        .scroll-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-gold));
+            box-shadow: 0 0 10px var(--accent-cyan-glow);
+            transition: width 0.08s linear;
+        }
+
+        .nav-container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0.85rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .brand-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fde68a, var(--accent-gold));
+            box-shadow: 0 0 16px var(--accent-gold-glow);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .brand-icon::after {
+            content: "";
+            position: absolute;
+            inset: -5px;
+            border: 1.5px solid rgba(56, 189, 248, 0.55);
+            border-radius: 50%;
+            transform: rotate(-25deg);
+        }
+
+        .nav-links {
+            display: none;
+            list-style: none;
+            gap: 0.35rem;
+        }
+
+        @media (min-width: 920px) {
+            .nav-links {
+                display: flex;
+            }
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.5rem 0.85rem;
+            border-radius: var(--radius-sm);
+            transition: all 0.25s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-link.active {
+            color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.12);
+            box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+        }
+
+        /* Hamburger Button */
+        .menu-toggle {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            width: 42px;
+            height: 42px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            padding: 0 10px;
+        }
+
+        @media (min-width: 920px) {
+            .menu-toggle {
+                display: none;
+            }
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 100%;
+            height: 2px;
+            background: var(--text-primary);
+            border-radius: 2px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .menu-toggle.open span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+        .menu-toggle.open span:nth-child(2) {
+            opacity: 0;
+        }
+        .menu-toggle.open span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        /* Mobile Dropdown Menu */
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            padding: 0.75rem 1.25rem 1.25rem;
+            background: rgba(10, 14, 24, 0.96);
+            border-bottom: 1px solid var(--border-glass);
+            gap: 0.4rem;
+        }
+
+        .mobile-menu.open {
+            display: flex;
+        }
+
+        @media (min-width: 920px) {
+            .mobile-menu.open {
+                display: none;
+            }
+        }
+
+        /* ==========================================================================
+           4. SEKCJA POWITALNA (HERO Z INTERAKTYWNYM BANEREM CANVAS)
+           ========================================================================== */
+        .hero {
+            position: relative;
+            min-height: 92vh;
+            display: flex;
+            align-items: center;
+            padding: 6.5rem 1.25rem 4rem;
+            overflow: hidden;
+        }
+
+        #heroCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            cursor: crosshair;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 50%, rgba(7, 9, 15, 0.55) 0%, rgba(7, 9, 15, 0.88) 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 1240px;
+            margin: 0 auto;
+            width: 100%;
+            pointer-events: none;
+        }
+
+        .hero-card {
+            max-width: 680px;
+            pointer-events: auto;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: var(--accent-gold);
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 1.25rem;
+        }
+
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-gold);
+            box-shadow: 0 0 8px var(--accent-gold);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(1.3); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.1rem, 5vw, 3.65rem);
+            margin-bottom: 1.25rem;
+            background: linear-gradient(135deg, #ffffff 35%, #cbd5e1 70%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 2vw, 1.15rem);
+            color: #cbd5e1;
+            margin-bottom: 2rem;
+            max-width: 600px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.45rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: all 0.25s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-gold), #d97706);
+            color: #07090f;
+            box-shadow: 0 8px 24px -6px var(--accent-gold-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px -4px rgba(245, 158, 11, 0.5);
+        }
+
+        .btn-secondary {
+            background: var(--bg-glass);
+            color: var(--text-primary);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-glass-hover);
+            border-color: var(--accent-cyan);
+        }
+
+        .hero-hint {
+            margin-top: 1.5rem;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        /* ==========================================================================
+           5. UKŁAD SEKCJI, GLASSMORPHISM I ANIMACJE SCROLLOWANIA
+           ========================================================================== */
+        .section {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 5.5rem 1.25rem;
+        }
+
+        .section-header {
+            margin-bottom: 2.75rem;
+            max-width: 780px;
+        }
+
+        .section-eyebrow {
+            color: var(--accent-cyan);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .section-title {
+            font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+            margin-bottom: 0.85rem;
+        }
+
+        .glass-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 1.65rem;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: var(--shadow-card);
+        }
+
+        /* Animacja pojawiania się przy przewijaniu */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ==========================================================================
+           6. SEKCJA TEORETYCZNA: OD STOŻKOWYCH DO NEWTONA
+           ========================================================================== */
+        .theory-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 820px) {
+            .theory-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .theory-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .theory-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-accent);
+        }
+
+        .formula-box {
+            margin-top: 1.25rem;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            background: rgba(7, 9, 15, 0.75);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            text-align: center;
+            overflow-x: auto;
+        }
+
+        .formula-highlight {
+            color: var(--accent-gold);
+            font-weight: 700;
+        }
+
+        .formula-cyan {
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        /* ==========================================================================
+           7. INTERAKTYWNE SYMULATORY (UKŁAD DWUKOLUMNOWY CANVAS + PANEL STEROWANIA)
+           ========================================================================== */
+        .sim-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        @media (min-width: 980px) {
+            .sim-layout {
+                grid-template-columns: 1.45fr 1fr;
+            }
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            min-height: 320px;
+            max-height: 560px;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            background: #05070c;
+            border: 1px solid var(--border-glass);
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .canvas-wrapper canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .canvas-hud {
+            position: absolute;
+            top: 0.85rem;
+            left: 0.85rem;
+            right: 0.85rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.5rem;
+            pointer-events: none;
+        }
+
+        .hud-pill {
+            background: rgba(7, 9, 15, 0.78);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-glass);
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .hud-pill strong {
+            color: var(--accent-cyan);
+        }
+
+        /* Suwaki i kontrolki */
+        .control-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.45rem;
+            font-size: 0.9rem;
+        }
+
+        .control-label {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .control-value {
+            font-family: var(--font-mono);
+            color: var(--accent-gold);
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: rgba(148, 163, 184, 0.2);
+            border-radius: 999px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            border: 2px solid #07090f;
+            box-shadow: 0 0 10px var(--accent-cyan-glow);
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+            background: #7dd3fc;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            border: 2px solid #07090f;
+            box-shadow: 0 0 10px var(--accent-cyan-glow);
+            cursor: pointer;
+        }
+
+        /* Przełączniki (Checkboxes / Toggles) */
+        .toggle-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.6rem;
+            margin: 1.25rem 0;
+        }
+
+        @media (min-width: 480px) {
+            .toggle-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .toggle-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.6rem 0.8rem;
+            background: rgba(7, 9, 15, 0.55);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            user-select: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .toggle-item:hover {
+            border-color: var(--accent-cyan);
+        }
+
+        .toggle-item input {
+            accent-color: var(--accent-cyan);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        /* Telemetria na żywo */
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border-glass);
+        }
+
+        .telemetry-box {
+            background: rgba(7, 9, 15, 0.65);
+            padding: 0.75rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .telemetry-title {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .telemetry-val {
+            font-family: var(--font-mono);
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-top: 0.2rem;
+        }
+
+        /* ==========================================================================
+           8. PRZYCISKI PRESETÓW I STEROWANIA SYMULACJĄ
+           ========================================================================== */
+        .preset-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .preset-btn {
+            padding: 0.5rem 0.9rem;
+            border-radius: var(--radius-sm);
+            background: rgba(7, 9, 15, 0.7);
+            border: 1px solid var(--border-glass);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .preset-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--accent-gold);
+        }
+
+        .preset-btn.active {
+            background: rgba(245, 158, 11, 0.16);
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        .action-row {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .action-row .btn {
+            flex: 1;
+            padding: 0.65rem 1rem;
+            font-size: 0.88rem;
+        }
+
+        /* ==========================================================================
+           9. INTERAKTYWNY SPRAWDZIAN WIEDZY (QUIZ)
+           ========================================================================== */
+        .quiz-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 860px) {
+            .quiz-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .quiz-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .quiz-q {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .quiz-opt {
+            text-align: left;
+            padding: 0.7rem 0.9rem;
+            border-radius: var(--radius-sm);
+            background: rgba(7, 9, 15, 0.65);
+            border: 1px solid var(--border-glass);
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-opt:hover:not(:disabled) {
+            border-color: var(--accent-cyan);
+            color: var(--text-primary);
+        }
+
+        .quiz-opt.correct {
+            background: rgba(52, 211, 153, 0.16);
+            border-color: var(--accent-emerald);
+            color: #ecfdf5;
+        }
+
+        .quiz-opt.wrong {
+            background: rgba(251, 113, 133, 0.16);
+            border-color: var(--accent-rose);
+            color: #fff1f2;
+        }
+
+        .quiz-feedback {
+            margin-top: 0.9rem;
+            padding: 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.84rem;
+            line-height: 1.5;
+            display: none;
+        }
+
+        .quiz-feedback.show {
+            display: block;
+            background: rgba(56, 189, 248, 0.08);
+            border-left: 3px solid var(--accent-cyan);
+            color: #cbd5e1;
+        }
+
+        /* ==========================================================================
+           10. STOPKA
+           ========================================================================== */
+        footer {
+            border-top: 1px solid var(--border-glass);
+            padding: 3rem 1.25rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            background: rgba(5, 7, 12, 0.9);
+        }
+
+        footer strong {
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================================================================
+         NAWIGACJA GÓRNA (STICKY + PROGRESS BAR + SCROLLSPY)
+         ====================================================================== -->
+    <nav class="navbar" aria-label="Główna nawigacja">
+        <div class="nav-container">
+            <a href="#hero" class="brand">
+                <span class="brand-icon" aria-hidden="true"></span>
+                <span>Astrodynamika</span>
+            </a>
+
+            <ul class="nav-links" id="desktopNav">
+                <li><a href="#teoria" class="nav-link">Fundamenty</a></li>
+                <li><a href="#kepler" class="nav-link">Symulator Keplera</a></li>
+                <li><a href="#potencjal" class="nav-link">Potencjał Efektywny</a></li>
+                <li><a href="#trzy-ciala" class="nav-link">Problem 3 Ciał</a></li>
+                <li><a href="#sprawdzian" class="nav-link">Sprawdzian</a></li>
+            </ul>
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Otwórz menu nawigacji" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+        <div class="scroll-progress" id="scrollProgress"></div>
+
+        <!-- Menu mobilne -->
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="#teoria" class="nav-link mobile-link">1. Od stożkowych do Newtona</a>
+            <a href="#kepler" class="nav-link mobile-link">2. Symulator Orbit i Praw Keplera</a>
+            <a href="#potencjal" class="nav-link mobile-link">3. Wykres Potencjału Efektywnego</a>
+            <a href="#trzy-ciala" class="nav-link mobile-link">4. Problem Trzech Ciał i Chaos</a>
+            <a href="#sprawdzian" class="nav-link mobile-link">5. Interaktywny Sprawdzian</a>
+        </div>
+    </nav>
+
+    <!-- ======================================================================
+         SEKCJA POWITALNA (HERO Z INTERAKTYWNĄ SYMULACJĄ UKŁADU PODWÓJNEGO)
+         ====================================================================== -->
+    <header class="hero" id="hero">
+        <canvas id="heroCanvas" aria-label="Interaktywna animacja układu podwójnego gwiazd i planety"></canvas>
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+            <div class="hero-card">
+                <div class="badge">
+                    <span class="badge-dot"></span>
+                    <span>Fizyka Matematyczna &bull; Mechanika Nieba</span>
+                </div>
+                <h1>Od harmonii Keplera do chaosu trzech ciał</h1>
+                <p>
+                    Odkryj matematyczne piękno ruchu ciał niebieskich. Eksperymentuj na żywo z prawami zachowania,
+                    studnią potencjału efektywnego oraz wrażliwością układów grawitacyjnych na warunki początkowe.
+                </p>
+                <div class="hero-actions">
+                    <a href="#kepler" class="btn btn-primary">Uruchom symulator orbit</a>
+                    <a href="#teoria" class="btn btn-secondary">Poznaj teorię</a>
+                </div>
+                <div class="hero-hint">
+                    <span>&#10024; Wskazówka: Kliknij dowolne miejsce w tle banera, aby wystrzelić nową próbną planetoidę w pole grawitacyjne układu podwójnego.</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ==================================================================
+             SEKCJA 1: WPROWADZENIE TEORETYCZNE
+             ================================================================== -->
+        <section class="section reveal" id="teoria">
+            <div class="section-header">
+                <span class="section-eyebrow">01 / Podstawy matematyczne i fizyczne</span>
+                <h2 class="section-title">Od geometrii stożkowych do grawitacji Newtona</h2>
+                <p>
+                    W 1609 roku Johannes Kepler porzucił wielowiekowy dogmat idealnych okręgów, wykazując na podstawie
+                    precyzyjnych obserwacji Tychona Brahego, że planety poruszają się po krzywych stożkowych.
+                    Kilkadziesiąt lat później Isaac Newton udowodnił, że wszystkie trzy prawa Keplera wynikają bezpośrednio
+                    z prawa powszechnego ciążenia oraz zasady zachowania momentu pędu.
+                </p>
+            </div>
+
+            <div class="theory-grid">
+                <article class="glass-card theory-card">
+                    <div>
+                        <h3>I Prawo Keplera (Elipsy)</h3>
+                        <p>
+                            Każda planeta porusza się po orbicie eliptycznej, a Słońce znajduje się w jednym z jej dwóch ognisk.
+                            Kształt orbity definiuje <strong>mimośród</strong> <span class="math-inline">e &isin; [0, 1)</span>
+                            oraz <strong>półoś wielka</strong> <span class="math-inline">a</span>.
+                        </p>
+                    </div>
+                    <div class="formula-box">
+                        r(&theta;) = <span class="formula-highlight">a(1 &minus; e&sup2;)</span> / (1 + e&middot;cos&theta;)
+                    </div>
+                </article>
+
+                <article class="glass-card theory-card">
+                    <div>
+                        <h3>II Prawo Keplera (Pola)</h3>
+                        <p>
+                            Promień wodzący łączący planetę ze Słońcem zakreśla w równych odstępach czasu równe pola powierzchni.
+                            Jest to bezpośrednia konsekwencja stałości właściwego momentu pędu <span class="math-inline">h = r &times; v</span>.
+                        </p>
+                    </div>
+                    <div class="formula-box">
+                        dA / dt = <span class="formula-cyan">L / (2m)</span> = const
+                    </div>
+                </article>
+
+                <article class="glass-card theory-card">
+                    <div>
+                        <h3>III Prawo i Równanie Vis-Viva</h3>
+                        <p>
+                            Kwadrat okresu obiegu jest proporcjonalny do sześcianu półosi wielkiej. Prędkość chwilową w dowolnym
+                            punkcie orbity wyznacza zasada zachowania energii mechanicznej (równanie <em>vis-viva</em>).
+                        </p>
+                    </div>
+                    <div class="formula-box">
+                        v&sup2; = <span class="formula-highlight">GM</span> &middot; (2/r &minus; 1/a)
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             SEKCJA 2: INTERAKTYWNY SYMULATOR ORBIT I PRAW KEPLERA
+             ================================================================== -->
+        <section class="section reveal" id="kepler">
+            <div class="section-header">
+                <span class="section-eyebrow">02 / Laboratorium ruchu orbitalnego</span>
+                <h2 class="section-title">Interaktywny Symulator Orbit i Praw Keplera</h2>
+                <p>
+                    Zmieniaj parametry fizyczne układu i obserwuj, jak kształt elipsy wpływa na prędkość chwilową planety.
+                    Włącz <strong>wycinki równych pól</strong>, aby naocznie zweryfikować drugie prawo Keplera: planeta
+                    gwałtownie przyspiesza w perycentrum (najbliżej gwiazdy) i zwalnia w apocentrum.
+                </p>
+            </div>
+
+            <div class="sim-layout">
+                <!-- Okno symulacji Canvas -->
+                <div class="canvas-wrapper">
+                    <canvas id="keplerCanvas" aria-label="Symulator ruchu planety po orbicie eliptycznej"></canvas>
+                    <div class="canvas-hud">
+                        <div class="hud-pill">Perycentrum: <strong id="hudPeri">0.70 AU</strong></div>
+                        <div class="hud-pill">Apocentrum: <strong id="hudApo">1.30 AU</strong></div>
+                        <div class="hud-pill">Okres T: <strong id="hudPeriod">1.00 roku</strong></div>
+                    </div>
+                </div>
+
+                <!-- Panel sterowania -->
+                <div class="glass-card">
+                    <div class="control-group">
+                        <div class="control-header">
+                            <label class="control-label" for="sliderMass">Masa gwiazdy centralnej (M)</label>
+                            <span class="control-value" id="valMass">1.00 M&#9737;</span>
+                        </div>
+                        <input type="range" id="sliderMass" min="0.5" max="2.5" step="0.05" value="1.0">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <label class="control-label" for="sliderSemiMajor">Półoś wielka (a)</label>
+                            <span class="control-value" id="valSemiMajor">1.00 AU</span>
+                        </div>
+                        <input type="range" id="sliderSemiMajor" min="0.6" max="1.8" step="0.05" value="1.0">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <label class="control-label" for="sliderEcc">Mimośród orbity (e)</label>
+                            <span class="control-value" id="valEcc">0.45</span>
+                        </div>
+                        <input type="range" id="sliderEcc" min="0.00" max="0.82" step="0.01" value="0.45">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <label class="control-label" for="sliderSpeed">Tempo symulacji</label>
+                            <span class="control-value" id="valSpeed">1.0&times;</span>
+                        </div>
+                        <input type="range" id="sliderSpeed" min="0.0" max="3.0" step="0.1" value="1.0">
+                    </div>
+
+                    <div class="toggle-grid">
+                        <label class="toggle-item">
+                            <input type="checkbox" id="chkVelocity" checked>
+                            <span>Wektor prędkości (v)</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="chkGravity" checked>
+                            <span>Siła grawitacji (F)</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="chkSectors" checked>
+                            <span>Pola II prawa Keplera</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="chkApsides" checked>
+                            <span>Osie i ogniska elipsy</span>
+                        </label>
+                    </div>
+
+                    <!-- Telemetria w czasie rzeczywistym -->
+                    <div class="telemetry-grid">
+                        <div class="telemetry-box">
+                            <div class="telemetry-title">Odległość r</div>
+                            <div class="telemetry-val" id="telR">0.55 AU</div>
+                        </div>
+                        <div class="telemetry-box">
+                            <div class="telemetry-title">Prędkość chwilowa v</div>
+                            <div class="telemetry-val" style="color: var(--accent-cyan);" id="telV">48.3 km/s</div>
+                        </div>
+                        <div class="telemetry-box">
+                            <div class="telemetry-title">Prędkość sektorowa</div>
+                            <div class="telemetry-val" style="color: var(--accent-gold);" id="telArea">2.80 AU&sup2;/rok</div>
+                        </div>
+                        <div class="telemetry-box">
+                            <div class="telemetry-title">Energia właściwa E</div>
+                            <div class="telemetry-val" style="color: var(--accent-emerald);" id="telEnergy">-443.9 km&sup2;/s&sup2;</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             SEKCJA 3: INTERAKTYWNY WYKRES POTENCJAŁU EFEKTYWNEGO V_eff(r)
+             ================================================================== -->
+        <section class="section reveal" id="potencjal">
+            <div class="section-header">
+                <span class="section-eyebrow">03 / Analiza energetyczna ruchu centralnego</span>
+                <h2 class="section-title">Wykres Potencjału Efektywnego V<sub>eff</sub>(r)</h2>
+                <p>
+                    Ruch w trójwymiarowym polu grawitacyjnym można zredukować do jednowymiarowego ruchu radialnego
+                    w <strong>potencjale efektywnym</strong>, będącym sumą ujemnej energii potencjalnej grawitacji
+                    oraz dodatniej bariery odśrodkowej wynikającej z zachowania momentu pędu <span class="math-inline">L</span>.
+                </p>
+            </div>
+
+            <div class="sim-layout">
+                <div class="canvas-wrapper">
+                    <canvas id="potentialCanvas" aria-label="Interaktywny wykres krzywej potencjału efektywnego"></canvas>
+                    <div class="canvas-hud">
+                        <div class="hud-pill">Minimum studni r<sub>0</sub>: <strong id="hudR0">1.00 AU</strong></div>
+                        <div class="hud-pill">Typ orbity: <strong id="hudOrbitType">Eliptyczna (związana)</strong></div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="formula-box" style="margin-top: 0; margin-bottom: 1.35rem;">
+                        V<sub>eff</sub>(r) = <span class="formula-cyan">&minus;GMm / r</span> + <span class="formula-highlight">L&sup2; / (2mr&sup2;)</span>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <label class="control-label" for="sliderPotL">Właściwy moment pędu (L/m)</label>
+                            <span class="control-value" id="valPotL">1.00 j.w.</span>
+                        </div>
+                        <input type="range" id="sliderPotL" min="0.65" max="1.45" step="0.02" value="1.00">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <label class="control-label" for="sliderPotM">Parametr grawitacyjny (GM)</label>
+                            <span class="control-value" id="valPotM">1.00 j.w.</span>
+                        </div>
+                        <input type="range" id="sliderPotM" min="0.60" max="1.50" step="0.02" value="1.00">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <label class="control-label" for="sliderPotE">Energia całkowita układu (E)</label>
+                            <span class="control-value" id="valPotE">-0.35 j.w.</span>
+                        </div>
+                        <input type="range" id="sliderPotE" min="-0.85" max="0.25" step="0.01" value="-0.35">
+                    </div>
+
+                    <p style="font-size: 0.88rem; margin-top: 1rem;">
+                        <strong>Interpretacja fizyczna:</strong> Ciało może przebywać wyłącznie tam, gdzie <span class="math-inline">E &ge; V<sub>eff</sub>(r)</span>.
+                        Gdy <span class="math-inline">E &lt; 0</span>, cząstka jest uwięziona w studni potencjału i oscyluje między
+                        <strong>perycentrum (r<sub>min</sub>)</strong> a <strong>apocentrum (r<sub>max</sub>)</strong>.
+                        Na samym dnie studni (<span class="math-inline">E = V<sub>min</sub></span>) powstaje idealna orbita kołowa.
+                        Dla <span class="math-inline">E &ge; 0</span> ciało ucieka w nieskończoność po paraboli lub hiperboli.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             SEKCJA 4: PROBLEM TRZECH CIAŁ I CHAOS DETERMINISTYCZNY
+             ================================================================== -->
+        <section class="section reveal" id="trzy-ciala">
+            <div class="section-header">
+                <span class="section-eyebrow">04 / Granice analitycznej przewidywalności</span>
+                <h2 class="section-title">Problem Trzech Ciał i Chaos Deterministyczny</h2>
+                <p>
+                    O ile problem dwóch ciał posiada ścisłe rozwiązanie analityczne w postaci krzywych stożkowych,
+                    dodanie trzeciego oddziałującego grawitacyjnie ciała sprawia, że układ staje się niecałkowalny
+                    (twierdzenie Brunsa-Poincarégo). Poniższa symulacja rozwiązuje równania ruchu metodą
+                    <strong>Rungego-Kutty 4. rzędu (RK4)</strong>.
+                </p>
+            </div>
+
+            <div class="sim-layout">
+                <div class="canvas-wrapper">
+                    <canvas id="threeBodyCanvas" aria-label="Symulacja numeryczna problemu trzech ciał metodą RK4"></canvas>
+                    <div class="canvas-hud">
+                        <div class="hud-pill">Integrator: <strong>RK4 (krok adaptacyjny)</strong></div>
+                        <div class="hud-pill">Dywergencja &Delta;r: <strong id="hudDivergence">0.0000</strong></div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
+                        Wybierz konfigurację początkową:
+                    </div>
+                    <div class="preset-bar" id="threeBodyPresets">
+                        <button class="preset-btn active" data-preset="figure8">Ósemka Moore'a</button>
+                        <button class="preset-btn" data-preset="chaotic">Układ Chaotyczny</button>
+                        <button class="preset-btn" data-preset="lagrange">Trójkąt Lagrange'a</button>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <label class="control-label" for="sliderPerturb">Zaburzenie warunków początkowych (&delta;x)</label>
+                            <span class="control-value" id="valPerturb">0.0020 j.</span>
+                        </div>
+                        <input type="range" id="sliderPerturb" min="0.0000" max="0.0200" step="0.0005" value="0.0020">
+                    </div>
+
+                    <label class="toggle-item" style="margin-bottom: 1rem;">
+                        <input type="checkbox" id="chkGhostShadow" checked>
+                        <span>Pokaż układ bliźniaczy (efekt motyla)</span>
+                    </label>
+
+                    <p style="font-size: 0.87rem;">
+                        Włączony <strong>układ bliźniaczy</strong> (przerywane, półprzezroczyste ślady) startuje z niemal
+                        identycznego położenia różniącego się jedynie o <span class="math-inline">&delta;x</span>.
+                        Nawet w okresowej orbicie ósemkowej minimalne zaburzenie prowadzi po czasie do wykładniczego
+                        rozbiegania się trajektorii (czas Lapunowa).
+                    </p>
+
+                    <div class="action-row">
+                        <button class="btn btn-primary" id="btnThreeBodyToggle">Pauza</button>
+                        <button class="btn btn-secondary" id="btnThreeBodyReset">Resetuj układ</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             SEKCJA 5: INTERAKTYWNY SPRAWDZIAN WIEDZY
+             ================================================================== -->
+        <section class="section reveal" id="sprawdzian">
+            <div class="section-header">
+                <span class="section-eyebrow">05 / Weryfikacja intuicji fizycznej</span>
+                <h2 class="section-title">Krótki sprawdzian wiedzy</h2>
+                <p>
+                    Sprawdź swoje zrozumienie mechaniki orbitalnej. Wybierz odpowiedź przy każdym pytaniu,
+                    aby natychmiast zobaczyć wyjaśnienie fizyczne.
+                </p>
+            </div>
+
+            <div class="quiz-container">
+                <!-- Pytanie 1 -->
+                <div class="glass-card quiz-card" data-quiz="0">
+                    <div>
+                        <div class="quiz-q">1. Gdy kometa zbliża się do Słońca i osiąga perycentrum swojej wydłużonej orbity, jej prędkość liniowa jest:</div>
+                        <div class="quiz-options">
+                            <button class="quiz-opt" data-correct="true">Największa na całej orbicie</button>
+                            <button class="quiz-opt" data-correct="false">Najmniejsza na całej orbicie</button>
+                            <button class="quiz-opt" data-correct="false">Taka sama jak w apocentrum</button>
+                        </div>
+                    </div>
+                    <div class="quiz-feedback">
+                        <strong>Poprawnie!</strong> Zgodnie z II prawem Keplera (zachowaniem momentu pędu L = m&middot;r&middot;v<sub>&perp;</sub>), gdy promień wodzący r maleje, prędkość v musi wzrosnąć, aby iloczyn pozostał stały.
+                    </div>
+                </div>
+
+                <!-- Pytanie 2 -->
+                <div class="glass-card quiz-card" data-quiz="1">
+                    <div>
+                        <div class="quiz-q">2. Co dzieje się z orbitą ciała, gdy jego całkowita energia mechaniczna E staje się równa zeru (E = 0)?</div>
+                        <div class="quiz-options">
+                            <button class="quiz-opt" data-correct="false">Ciało spada spiralnie na gwiazdę</button>
+                            <button class="quiz-opt" data-correct="true">Ciało ucieka po otwartej orbicie parabolicznej</button>
+                            <button class="quiz-opt" data-correct="false">Orbita staje się idealnym okręgiem</button>
+                        </div>
+                    </div>
+                    <div class="quiz-feedback">
+                        <strong>Zgadza się!</strong> Warunek E = 0 odpowiada osiągnięciu drugiej prędkości kosmicznej (prędkości ucieczki). Ciało pokonuje studnię potencjału i oddala się do nieskończoności z prędkością graniczną równą zero.
+                    </div>
+                </div>
+
+                <!-- Pytanie 3 -->
+                <div class="glass-card quiz-card" data-quiz="2">
+                    <div>
+                        <div class="quiz-q">3. Dlaczego ogólny problem trzech ciał nie ma prostego rozwiązania w postaci zamkniętego wzoru?</div>
+                        <div class="quiz-options">
+                            <button class="quiz-opt" data-correct="false">Ponieważ prawo Newtona nie działa dla 3 mas</button>
+                            <button class="quiz-opt" data-correct="false">Ponieważ nie zachowuje energii całkowitej</button>
+                            <button class="quiz-opt" data-correct="true">Ma zbyt mało całek pierwszych ruchu (jest niecałkowalny)</button>
+                        </div>
+                    </div>
+                    <div class="quiz-feedback">
+                        <strong>Dokładnie!</strong> Układ 3 ciał w 3D ma 18 stopni swobody w przestrzeni fazowej, ale posiada jedynie 10 klasycznych całek pierwszych (energia, pęd, moment pędu, środek masy), co uniemożliwia jego analityczne scałkowanie.
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>
+            <strong>Astrodynamika &bull; Interaktywny Moduł Edukacyjny</strong><br>
+            Symulacje numeryczne oparte na prawach zachowania mechaniki klasycznej oraz algorytmie Rungego-Kutty 4. rzędu (RK4).
+        </p>
+    </footer>
+
+    <!-- ======================================================================
+         SILNIK INTERAKTYWNY JAVASCRIPT (WSZYSTKIE SYMULACJE I INTERFEJS)
+         ====================================================================== -->
+    <script>
+        (function () {
+            "use strict";
+
+            /* ==================================================================
+               MODUŁ 1: NAWIGACJA, PROGRESS BAR, SCROLLSPY I REVEAL ANIMATIONS
+               ================================================================== */
+            const scrollProgress = document.getElementById("scrollProgress");
+            const menuToggle = document.getElementById("menuToggle");
+            const mobileMenu = document.getElementById("mobileMenu");
+            const navLinks = document.querySelectorAll(".nav-link");
+            const sections = document.querySelectorAll("section[id]");
+
+            // Przełączanie menu mobilnego
+            menuToggle.addEventListener("click", () => {
+                const isOpen = mobileMenu.classList.toggle("open");
+                menuToggle.classList.toggle("open", isOpen);
+                menuToggle.setAttribute("aria-expanded", String(isOpen));
+            });
+
+            document.querySelectorAll(".mobile-link").forEach(link => {
+                link.addEventListener("click", () => {
+                    mobileMenu.classList.remove("open");
+                    menuToggle.classList.remove("open");
+                    menuToggle.setAttribute("aria-expanded", "false");
+                });
+            });
+
+            // Pasek postępu czytania oraz ScrollSpy
+            function updateScrollUI() {
+                const scrollTop = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+                scrollProgress.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+
+                let currentId = "";
+                const offset = 160;
+                sections.forEach(sec => {
+                    const top = sec.offsetTop - offset;
+                    const height = sec.offsetHeight;
+                    if (scrollTop >= top && scrollTop < top + height) {
+                        currentId = sec.getAttribute("id");
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove("active");
+                    if (currentId && link.getAttribute("href") === `#${currentId}`) {
+                        link.classList.add("active");
+                    }
+                });
+            }
+
+            window.addEventListener("scroll", updateScrollUI, { passive: true });
+            updateScrollUI();
+
+            // IntersectionObserver dla animacji pojawiania się sekcji
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("visible");
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
+
+            /* ==================================================================
+               POMOCNICZA FUNKCJA DOPASOWYWANIA ROZDZIELCZOŚCI CANVAS (HiDPI / RETINA)
+               ================================================================== */
+            function resizeCanvasToDisplaySize(canvas) {
+                const rect = canvas.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const width = Math.max(1, Math.floor(rect.width * dpr));
+                const height = Math.max(1, Math.floor(rect.height * dpr));
+                if (canvas.width !== width || canvas.height !== height) {
+                    canvas.width = width;
+                    canvas.height = height;
+                }
+                return { width: rect.width, height: rect.height, dpr };
+            }
+
+            /* ==================================================================
+               MODUŁ 2: ANIMACJA W BANERZE HERO (UKŁAD PODWÓJNY + POLE GWIAZD)
+               ================================================================== */
+            const heroCanvas = document.getElementById("heroCanvas");
+            const heroCtx = heroCanvas.getContext("2d");
+
+            const heroStars = Array.from({ length: 130 }, () => ({
+                x: Math.random(),
+                y: Math.random(),
+                r: Math.random() * 1.5 + 0.3,
+                alpha: Math.random() * 0.7 + 0.2,
+                twinkle: Math.random() * 0.03 + 0.01
+            }));
+
+            // Ciała w banerze (układ podwójny + planety + klikalne planetoidy)
+            const heroState = {
+                t: 0,
+                planets: [
+                    { a: 165, speed: 0.008, phase: 0.4, r: 4.5, color: "#38bdf8", trail: [] },
+                    { a: 245, speed: 0.0048, phase: 2.6, r: 6.0, color: "#34d399", trail: [] }
+                ],
+                comets: []
+            };
+
+            // Interakcja: kliknięcie w baner wystrzeliwuje próbną planetoidę
+            heroCanvas.addEventListener("click", (e) => {
+                const rect = heroCanvas.getBoundingClientRect();
+                const cx = rect.width * 0.68;
+                const cy = rect.height * 0.5;
+                const clickX = e.clientX - rect.left;
+                const clickY = e.clientY - rect.top;
+
+                const rx = clickX - cx;
+                const ry = clickY - cy;
+                const dist = Math.hypot(rx, ry);
+                if (dist < 35) return;
+
+                // Prędkość bliska kołowej (prostopadła do promienia wodzącego)
+                const GM = 14000;
+                const vMag = Math.sqrt(GM / dist) * 0.92;
+                const vx = (-ry / dist) * vMag;
+                const vy = (rx / dist) * vMag;
+
+                heroState.comets.push({
+                    x: rx,
+                    y: ry,
+                    vx,
+                    vy,
+                    trail: [],
+                    life: 900
+                });
+
+                if (heroState.comets.length > 8) {
+                    heroState.comets.shift();
+                }
+            });
+
+            function drawHero(timeMs) {
+                const { width, height, dpr } = resizeCanvasToDisplaySize(heroCanvas);
+                heroCtx.save();
+                heroCtx.scale(dpr, dpr);
+
+                // Tło kosmosu
+                heroCtx.fillStyle = "#07090f";
+                heroCtx.fillRect(0, 0, width, height);
+
+                // Migoczące gwiazdy
+                heroStars.forEach(s => {
+                    const a = s.alpha + Math.sin(timeMs * 0.002 + s.x * 20) * 0.2;
+                    heroCtx.fillStyle = `rgba(226, 232, 240, ${Math.max(0.1, a)})`;
+                    heroCtx.beginPath();
+                    heroCtx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+                    heroCtx.fill();
+                });
+
+                // Środek masy układu (przesunięty w prawo na desktopie)
+                const cx = width > 820 ? width * 0.68 : width * 0.5;
+                const cy = height * 0.5;
+                const scale = Math.min(width, height) / 620;
+
+                heroState.t += 0.016;
+
+                // Gwiazda podwójna krążąca wokół środka masy
+                const binR1 = 22 * scale;
+                const binR2 = 34 * scale;
+                const binAngle = heroState.t * 1.15;
+
+                const s1x = cx + Math.cos(binAngle) * binR1;
+                const s1y = cy + Math.sin(binAngle) * binR1;
+                const s2x = cx - Math.cos(binAngle) * binR2;
+                const s2y = cy - Math.sin(binAngle) * binR2;
+
+                // Poświata centralna
+                const glow = heroCtx.createRadialGradient(cx, cy, 5, cx, cy, 130 * scale);
+                glow.addColorStop(0, "rgba(245, 158, 11, 0.25)");
+                glow.addColorStop(0.5, "rgba(56, 189, 248, 0.06)");
+                glow.addColorStop(1, "rgba(7, 9, 15, 0)");
+                heroCtx.fillStyle = glow;
+                heroCtx.beginPath();
+                heroCtx.arc(cx, cy, 130 * scale, 0, Math.PI * 2);
+                heroCtx.fill();
+
+                // Planety okrążające układ podwójny
+                heroState.planets.forEach(p => {
+                    p.phase += p.speed;
+                    const px = cx + Math.cos(p.phase) * p.a * scale;
+                    const py = cy + Math.sin(p.phase) * p.a * 0.78 * scale;
+
+                    // Okrąg orbity referencyjnej
+                    heroCtx.strokeStyle = "rgba(148, 163, 184, 0.1)";
+                    heroCtx.lineWidth = 1;
+                    heroCtx.beginPath();
+                    heroCtx.ellipse(cx, cy, p.a * scale, p.a * 0.78 * scale, 0, 0, Math.PI * 2);
+                    heroCtx.stroke();
+
+                    p.trail.push({ x: px, y: py });
+                    if (p.trail.length > 55) p.trail.shift();
+
+                    // Ślad orbitalny
+                    if (p.trail.length > 1) {
+                        for (let i = 1; i < p.trail.length; i++) {
+                            const alpha = (i / p.trail.length) * 0.55;
+                            heroCtx.strokeStyle = p.color === "#38bdf8"
+                                ? `rgba(56, 189, 248, ${alpha})`
+                                : `rgba(52, 211, 153, ${alpha})`;
+                            heroCtx.lineWidth = 2;
+                            heroCtx.beginPath();
+                            heroCtx.moveTo(p.trail[i - 1].x, p.trail[i - 1].y);
+                            heroCtx.lineTo(p.trail[i].x, p.trail[i].y);
+                            heroCtx.stroke();
+                        }
+                    }
+
+                    // Wektor prędkości styczny do orbity
+                    const vx = -Math.sin(p.phase) * 26 * scale;
+                    const vy = Math.cos(p.phase) * 26 * 0.78 * scale;
+                    heroCtx.strokeStyle = "rgba(245, 158, 11, 0.75)";
+                    heroCtx.lineWidth = 1.5;
+                    heroCtx.beginPath();
+                    heroCtx.moveTo(px, py);
+                    heroCtx.lineTo(px + vx, py + vy);
+                    heroCtx.stroke();
+
+                    // Ciało planety
+                    heroCtx.fillStyle = p.color;
+                    heroCtx.beginPath();
+                    heroCtx.arc(px, py, p.r, 0, Math.PI * 2);
+                    heroCtx.fill();
+                });
+
+                // Wystrzelone przez użytkownika planetoidy (integracja Eulera-Cromera)
+                const GM = 14000;
+                const dt = 0.08;
+                for (let i = heroState.comets.length - 1; i >= 0; i--) {
+                    const c = heroState.comets[i];
+                    c.life--;
+                    const r2 = c.x * c.x + c.y * c.y;
+                    const r = Math.sqrt(r2);
+                    if (r < 18 || r > 900 || c.life <= 0) {
+                        heroState.comets.splice(i, 1);
+                        continue;
+                    }
+                    const a = -GM / (r2 * r);
+                    c.vx += a * c.x * dt;
+                    c.vy += a * c.y * dt;
+                    c.x += c.vx * dt;
+                    c.y += c.vy * dt;
+
+                    const sx = cx + c.x;
+                    const sy = cy + c.y;
+                    c.trail.push({ x: sx, y: sy });
+                    if (c.trail.length > 70) c.trail.shift();
+
+                    for (let j = 1; j < c.trail.length; j++) {
+                        const alpha = (j / c.trail.length) * 0.7;
+                        heroCtx.strokeStyle = `rgba(251, 113, 133, ${alpha})`;
+                        heroCtx.lineWidth = 1.6;
+                        heroCtx.beginPath();
+                        heroCtx.moveTo(c.trail[j - 1].x, c.trail[j - 1].y);
+                        heroCtx.lineTo(c.trail[j].x, c.trail[j].y);
+                        heroCtx.stroke();
+                    }
+
+                    heroCtx.fillStyle = "#fb7185";
+                    heroCtx.beginPath();
+                    heroCtx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+                    heroCtx.fill();
+                }
+
+                // Rysowanie obu gwiazd układu podwójnego
+                heroCtx.fillStyle = "#f59e0b";
+                heroCtx.shadowColor = "#f59e0b";
+                heroCtx.shadowBlur = 18;
+                heroCtx.beginPath();
+                heroCtx.arc(s1x, s1y, 11 * scale, 0, Math.PI * 2);
+                heroCtx.fill();
+
+                heroCtx.fillStyle = "#38bdf8";
+                heroCtx.shadowColor = "#38bdf8";
+                heroCtx.shadowBlur = 16;
+                heroCtx.beginPath();
+                heroCtx.arc(s2x, s2y, 8 * scale, 0, Math.PI * 2);
+                heroCtx.fill();
+                heroCtx.shadowBlur = 0;
+
+                heroCtx.restore();
+                requestAnimationFrame(drawHero);
+            }
+            requestAnimationFrame(drawHero);
+
+            /* ==================================================================
+               MODUŁ 3: INTERAKTYWNY SYMULATOR ORBIT I PRAW KEPLERA
+               ================================================================== */
+            const keplerCanvas = document.getElementById("keplerCanvas");
+            const kCtx = keplerCanvas.getContext("2d");
+
+            const sliderMass = document.getElementById("sliderMass");
+            const sliderSemiMajor = document.getElementById("sliderSemiMajor");
+            const sliderEcc = document.getElementById("sliderEcc");
+            const sliderSpeed = document.getElementById("sliderSpeed");
+
+            const chkVelocity = document.getElementById("chkVelocity");
+            const chkGravity = document.getElementById("chkGravity");
+            const chkSectors = document.getElementById("chkSectors");
+            const chkApsides = document.getElementById("chkApsides");
+
+            // Stan symulatora Keplera
+            const keplerState = {
+                M_star: 1.0,     // masy Słońca
+                a: 1.0,          // AU
+                e: 0.45,         // bezwymiarowy
+                speed: 1.0,      // mnożnik prędkości
+                meanAnomaly: 0.6,// radiany
+                sectors: [],     // zapamiętane wycinki równych pól
+                sectorTimer: 0
+            };
+
+            // Rozwiązywanie równania Keplera M = E - e * sin(E) metodą Newtona-Raphsona
+            function solveKeplerEquation(M, e) {
+                let E = M;
+                for (let i = 0; i < 8; i++) {
+                    const f = E - e * Math.sin(E) - M;
+                    const fp = 1 - e * Math.cos(E);
+                    E = E - f / fp;
+                }
+                return E;
+            }
+
+            function updateKeplerControls() {
+                keplerState.M_star = parseFloat(sliderMass.value);
+                keplerState.a = parseFloat(sliderSemiMajor.value);
+                keplerState.e = parseFloat(sliderEcc.value);
+                keplerState.speed = parseFloat(sliderSpeed.value);
+
+                document.getElementById("valMass").textContent = `${keplerState.M_star.toFixed(2)} M☉`;
+                document.getElementById("valSemiMajor").textContent = `${keplerState.a.toFixed(2)} AU`;
+                document.getElementById("valEcc").textContent = keplerState.e.toFixed(2);
+                document.getElementById("valSpeed").textContent = `${keplerState.speed.toFixed(1)}×`;
+
+                const rPeri = keplerState.a * (1 - keplerState.e);
+                const rApo = keplerState.a * (1 + keplerState.e);
+                // III prawo Keplera: T = sqrt(a^3 / M) w latach ziemskich
+                const period = Math.sqrt(Math.pow(keplerState.a, 3) / keplerState.M_star);
+
+                document.getElementById("hudPeri").textContent = `${rPeri.toFixed(2)} AU`;
+                document.getElementById("hudApo").textContent = `${rApo.toFixed(2)} AU`;
+                document.getElementById("hudPeriod").textContent = `${period.toFixed(2)} lat`;
+            }
+
+            [sliderMass, sliderSemiMajor, sliderEcc, sliderSpeed].forEach(el => {
+                el.addEventListener("input", () => {
+                    keplerState.sectors = [];
+                    updateKeplerControls();
+                });
+            });
+            updateKeplerControls();
+
+            // Rysowanie strzałki wektora na Canvas
+            function drawVectorArrow(ctx, x, y, dx, dy, color, label) {
+                const len = Math.hypot(dx, dy);
+                if (len < 4) return;
+                const angle = Math.atan2(dy, dx);
+                const headLen = 9;
+
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.fillStyle = color;
+                ctx.lineWidth = 2.2;
+
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + dx, y + dy);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x + dx, y + dy);
+                ctx.lineTo(x + dx - headLen * Math.cos(angle - Math.PI / 6), y + dy - headLen * Math.sin(angle - Math.PI / 6));
+                ctx.lineTo(x + dx - headLen * Math.cos(angle + Math.PI / 6), y + dy - headLen * Math.sin(angle + Math.PI / 6));
+                ctx.closePath();
+                ctx.fill();
+
+                if (label) {
+                    ctx.font = "600 12px monospace";
+                    ctx.fillText(label, x + dx + 8, y + dy + 4);
+                }
+                ctx.restore();
+            }
+
+            let lastKeplerTime = performance.now();
+            function renderKepler(now) {
+                const dtSec = Math.min((now - lastKeplerTime) / 1000, 0.05);
+                lastKeplerTime = now;
+
+                const { width, height, dpr } = resizeCanvasToDisplaySize(keplerCanvas);
+                kCtx.save();
+                kCtx.scale(dpr, dpr);
+
+                // Tło z delikatną siatką współrzędnych
+                kCtx.fillStyle = "#05070c";
+                kCtx.fillRect(0, 0, width, height);
+
+                const gridStep = 36;
+                kCtx.strokeStyle = "rgba(148, 163, 184, 0.05)";
+                kCtx.lineWidth = 1;
+                for (let gx = 0; gx < width; gx += gridStep) {
+                    kCtx.beginPath(); kCtx.moveTo(gx, 0); kCtx.lineTo(gx, height); kCtx.stroke();
+                }
+                for (let gy = 0; gy < height; gy += gridStep) {
+                    kCtx.beginPath(); kCtx.moveTo(0, gy); kCtx.lineTo(width, gy); kCtx.stroke();
+                }
+
+                // Parametry geometryczne elipsy
+                const { M_star, a, e, speed } = keplerState;
+                const b = a * Math.sqrt(1 - e * e); // półoś mała
+                const c = a * e;                    // odległość ogniska od środka elipsy
+
+                // Dopasowanie skali pikseli na 1 AU tak, by orbita mieściła się na ekranie
+                const maxExtentAU = 3.4;
+                const pxPerAU = Math.min(width, height) / (maxExtentAU * 1.15);
+
+                // Pozycja gwiazdy (w prawym ognisku elipsy, przesunięta dla balansu kompozycji)
+                const ellipseCenterX = width * 0.5 - (c * pxPerAU) * 0.4;
+                const ellipseCenterY = height * 0.52;
+                const starX = ellipseCenterX + c * pxPerAU;
+                const starY = ellipseCenterY;
+
+                // Aktualizacja anomalii średniej M (prędkość kątowa n = 2*pi / T)
+                const period = Math.sqrt(Math.pow(a, 3) / M_star);
+                const meanMotion = (2 * Math.PI) / period; // rad/rok
+                const simDtYears = dtSec * 0.32 * speed;
+                keplerState.meanAnomaly = (keplerState.meanAnomaly + meanMotion * simDtYears) % (2 * Math.PI);
+
+                // Obliczenie anomalii mimośrodowej E i prawdziwej theta
+                const E = solveKeplerEquation(keplerState.meanAnomaly, e);
+                const xAU = a * (Math.cos(E) - e); // względem ogniska (gwiazdy)
+                const yAU = b * Math.sin(E);
+                const rAU = Math.hypot(xAU, yAU);
+
+                const planetX = starX + xAU * pxPerAU;
+                const planetY = starY - yAU * pxPerAU; // oś Y na canvas skierowana w dół
+
+                // Zbieranie wycinków II prawa Keplera (co stały ułamek okresu)
+                if (speed > 0 && chkSectors.checked) {
+                    keplerState.sectorTimer += dtSec * speed;
+                    if (keplerState.sectorTimer >= 0.35) {
+                        keplerState.sectorTimer = 0;
+                        keplerState.sectors.push({ x: planetX, y: planetY });
+                        if (keplerState.sectors.length > 9) {
+                            keplerState.sectors.shift();
+                        }
+                    }
+                }
+
+                // Rysowanie wycinków równych pól (co drugi wycinek podświetlony)
+                if (chkSectors.checked && keplerState.sectors.length >= 2) {
+                    for (let i = 0; i < keplerState.sectors.length - 1; i += 2) {
+                        const p1 = keplerState.sectors[i];
+                        const p2 = keplerState.sectors[i + 1];
+                        kCtx.fillStyle = "rgba(56, 189, 248, 0.16)";
+                        kCtx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+                        kCtx.lineWidth = 1;
+                        kCtx.beginPath();
+                        kCtx.moveTo(starX, starY);
+                        kCtx.lineTo(p1.x, p1.y);
+                        kCtx.lineTo(p2.x, p2.y);
+                        kCtx.closePath();
+                        kCtx.fill();
+                        kCtx.stroke();
+                    }
+                }
+
+                // Rysowanie samej elipsy orbitalnej
+                kCtx.strokeStyle = "rgba(241, 245, 249, 0.28)";
+                kCtx.lineWidth = 1.8;
+                kCtx.beginPath();
+                kCtx.ellipse(ellipseCenterX, ellipseCenterY, a * pxPerAU, b * pxPerAU, 0, 0, Math.PI * 2);
+                kCtx.stroke();
+
+                // Osie i drugie ognisko elipsy
+                if (chkApsides.checked) {
+                    kCtx.save();
+                    kCtx.setLineDash([4, 4]);
+                    kCtx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+                    kCtx.lineWidth = 1;
+                    // Półoś wielka
+                    kCtx.beginPath();
+                    kCtx.moveTo(ellipseCenterX - a * pxPerAU, ellipseCenterY);
+                    kCtx.lineTo(ellipseCenterX + a * pxPerAU, ellipseCenterY);
+                    kCtx.stroke();
+                    kCtx.restore();
+
+                    // Drugie (puste) ognisko elipsy
+                    const focus2X = ellipseCenterX - c * pxPerAU;
+                    kCtx.fillStyle = "rgba(148, 163, 184, 0.45)";
+                    kCtx.beginPath();
+                    kCtx.arc(focus2X, ellipseCenterY, 3, 0, Math.PI * 2);
+                    kCtx.fill();
+                    kCtx.font = "11px sans-serif";
+                    kCtx.fillText("F₂", focus2X - 6, ellipseCenterY - 8);
+                }
+
+                // Promień wodzący
+                kCtx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+                kCtx.lineWidth = 1.2;
+                kCtx.beginPath();
+                kCtx.moveTo(starX, starY);
+                kCtx.lineTo(planetX, planetY);
+                kCtx.stroke();
+
+                // Obliczenia fizyczne: równanie Vis-Viva
+                // Stała Gaussa: GM_sun = 4*pi^2 AU^3/rok^2; 1 AU/rok = 4.74047 km/s
+                const vAUperYear = Math.sqrt(4 * Math.PI * Math.PI * M_star * (2 / rAU - 1 / a));
+                const vKmPerSec = vAUperYear * 4.74047;
+                // Prędkość sektorowa dA/dt = (pi * a * b) / T
+                const arealVelocity = (Math.PI * a * b) / period;
+                // Energia właściwa E = -GM / (2a) w km^2/s^2
+                const specificEnergy = -(4 * Math.PI * Math.PI * M_star / (2 * a)) * (4.74047 * 4.74047);
+
+                // Aktualizacja telemetrii w DOM
+                document.getElementById("telR").textContent = `${rAU.toFixed(2)} AU`;
+                document.getElementById("telV").textContent = `${vKmPerSec.toFixed(1)} km/s`;
+                document.getElementById("telArea").textContent = `${arealVelocity.toFixed(2)} AU²/rok`;
+                document.getElementById("telEnergy").textContent = `${specificEnergy.toFixed(0)} km²/s²`;
+
+                // Wektor prędkości (styczny do elipsy: dx/dE = -a sin E, dy/dE = b cos E)
+                if (chkVelocity.checked) {
+                    const tx = -a * Math.sin(E);
+                    const ty = -b * Math.cos(E); // minus z powodu odwróconej osi Y canvasa
+                    const tNorm = Math.hypot(tx, ty) || 1;
+                    const vScale = vKmPerSec * 1.45;
+                    drawVectorArrow(kCtx, planetX, planetY, (tx / tNorm) * vScale, (ty / tNorm) * vScale, "#38bdf8", "v");
+                }
+
+                // Wektor siły grawitacji (skierowany do gwiazdy, proporcjonalny do M / r^2)
+                if (chkGravity.checked) {
+                    const gx = starX - planetX;
+                    const gy = starY - planetY;
+                    const gNorm = Math.hypot(gx, gy) || 1;
+                    const fScale = Math.min(95, (M_star / (rAU * rAU)) * 28);
+                    drawVectorArrow(kCtx, planetX, planetY, (gx / gNorm) * fScale, (gy / gNorm) * fScale, "#fb7185", "Fg");
+                }
+
+                // Gwiazda w ognisku
+                const starRadius = 11 + M_star * 4.5;
+                const sunGlow = kCtx.createRadialGradient(starX, starY, 2, starX, starY, starRadius * 2.8);
+                sunGlow.addColorStop(0, "rgba(245, 158, 11, 0.85)");
+                sunGlow.addColorStop(1, "rgba(245, 158, 11, 0)");
+                kCtx.fillStyle = sunGlow;
+                kCtx.beginPath();
+                kCtx.arc(starX, starY, starRadius * 2.8, 0, Math.PI * 2);
+                kCtx.fill();
+
+                kCtx.fillStyle = "#fbbf24";
+                kCtx.beginPath();
+                kCtx.arc(starX, starY, starRadius, 0, Math.PI * 2);
+                kCtx.fill();
+
+                // Planeta
+                kCtx.fillStyle = "#38bdf8";
+                kCtx.shadowColor = "#38bdf8";
+                kCtx.shadowBlur = 12;
+                kCtx.beginPath();
+                kCtx.arc(planetX, planetY, 7, 0, Math.PI * 2);
+                kCtx.fill();
+                kCtx.shadowBlur = 0;
+
+                kCtx.restore();
+                requestAnimationFrame(renderKepler);
+            }
+            requestAnimationFrame(renderKepler);
+
+            /* ==================================================================
+               MODUŁ 4: INTERAKTYWNY WYKRES POTENCJAŁU EFEKTYWNEGO V_eff(r)
+               ================================================================== */
+            const potCanvas = document.getElementById("potentialCanvas");
+            const pCtx = potCanvas.getContext("2d");
+
+            const sliderPotL = document.getElementById("sliderPotL");
+            const sliderPotM = document.getElementById("sliderPotM");
+            const sliderPotE = document.getElementById("sliderPotE");
+
+            function drawPotentialChart() {
+                const L = parseFloat(sliderPotL.value);
+                const GM = parseFloat(sliderPotM.value);
+                const E = parseFloat(sliderPotE.value);
+
+                document.getElementById("valPotL").textContent = `${L.toFixed(2)} j.w.`;
+                document.getElementById("valPotM").textContent = `${GM.toFixed(2)} j.w.`;
+                document.getElementById("valPotE").textContent = `${E.toFixed(2)} j.w.`;
+
+                // Analityczne minimum studni potencjału: dV/dr = GM/r^2 - L^2/r^3 = 0 => r0 = L^2 / GM
+                const r0 = (L * L) / GM;
+                const vMin = -GM / r0 + (L * L) / (2 * r0 * r0); // = -GM^2 / (2 L^2)
+
+                document.getElementById("hudR0").textContent = `${r0.toFixed(2)} AU`;
+
+                let orbitType = "Eliptyczna (związana)";
+                if (E < vMin - 0.01) {
+                    orbitType = "Energia poniżej minimum (niefizyczna)";
+                } else if (Math.abs(E - vMin) <= 0.015) {
+                    orbitType = "Kołowa (minimum studni)";
+                } else if (E >= 0) {
+                    orbitType = E === 0 ? "Paraboliczna (ucieczka)" : "Hiperboliczna (ucieczka)";
+                }
+                document.getElementById("hudOrbitType").textContent = orbitType;
+
+                const { width, height, dpr } = resizeCanvasToDisplaySize(potCanvas);
+                pCtx.save();
+                pCtx.scale(dpr, dpr);
+
+                pCtx.fillStyle = "#05070c";
+                pCtx.fillRect(0, 0, width, height);
+
+                const padL = 52, padR = 24, padT = 44, padB = 38;
+                const plotW = width - padL - padR;
+                const plotH = height - padT - padB;
+
+                const rMinDomain = 0.25;
+                const rMaxDomain = 3.5;
+                const vMinDomain = -1.1;
+                const vMaxDomain = 0.6;
+
+                const mapX = (r) => padL + ((r - rMinDomain) / (rMaxDomain - rMinDomain)) * plotW;
+                const mapY = (v) => padT + ((vMaxDomain - v) / (vMaxDomain - vMinDomain)) * plotH;
+
+                // Siatka i oś E = 0
+                const yZero = mapY(0);
+                pCtx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+                pCtx.lineWidth = 1;
+                pCtx.beginPath();
+                pCtx.moveTo(padL, yZero);
+                pCtx.lineTo(width - padR, yZero);
+                pCtx.stroke();
+
+                pCtx.fillStyle = "#64748b";
+                pCtx.font = "11px monospace";
+                pCtx.fillText("E = 0", 10, yZero + 4);
+                pCtx.fillText("r [AU]", width - padR - 36, height - 10);
+                pCtx.fillText("V_eff", 12, padT - 10);
+
+                // Krzywa składowa 1: Potencjał grawitacyjny -GM/r (przerywana)
+                pCtx.save();
+                pCtx.setLineDash([4, 4]);
+                pCtx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+                pCtx.lineWidth = 1.4;
+                pCtx.beginPath();
+                for (let px = 0; px <= plotW; px += 3) {
+                    const r = rMinDomain + (px / plotW) * (rMaxDomain - rMinDomain);
+                    const vg = -GM / r;
+                    const py = Math.min(height - padB, Math.max(padT, mapY(vg)));
+                    if (px === 0) pCtx.moveTo(padL + px, py);
+                    else pCtx.lineTo(padL + px, py);
+                }
+                pCtx.stroke();
+
+                // Krzywa składowa 2: Bariera odśrodkowa +L^2/(2r^2) (przerywana)
+                pCtx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+                pCtx.beginPath();
+                for (let px = 0; px <= plotW; px += 3) {
+                    const r = rMinDomain + (px / plotW) * (rMaxDomain - rMinDomain);
+                    const vc = (L * L) / (2 * r * r);
+                    const py = Math.min(height - padB, Math.max(padT, mapY(vc)));
+                    if (px === 0) pCtx.moveTo(padL + px, py);
+                    else pCtx.lineTo(padL + px, py);
+                }
+                pCtx.stroke();
+                pCtx.restore();
+
+                // Główna krzywa potencjału efektywnego V_eff(r)
+                pCtx.strokeStyle = "#38bdf8";
+                pCtx.lineWidth = 3;
+                pCtx.beginPath();
+                let started = false;
+                for (let px = 0; px <= plotW; px += 2) {
+                    const r = rMinDomain + (px / plotW) * (rMaxDomain - rMinDomain);
+                    const veff = -GM / r + (L * L) / (2 * r * r);
+                    if (veff > vMaxDomain || veff < vMinDomain) {
+                        started = false;
+                        continue;
+                    }
+                    const py = mapY(veff);
+                    if (!started) {
+                        pCtx.moveTo(padL + px, py);
+                        started = true;
+                    } else {
+                        pCtx.lineTo(padL + px, py);
+                    }
+                }
+                pCtx.stroke();
+
+                // Punkt minimum studni potencjału (orbita kołowa)
+                if (r0 >= rMinDomain && r0 <= rMaxDomain && vMin >= vMinDomain) {
+                    const x0 = mapX(r0);
+                    const y0 = mapY(vMin);
+                    pCtx.fillStyle = "#34d399";
+                    pCtx.beginPath();
+                    pCtx.arc(x0, y0, 5.5, 0, Math.PI * 2);
+                    pCtx.fill();
+                    pCtx.font = "600 11px sans-serif";
+                    pCtx.fillText("Min (orbita kołowa)", x0 + 8, y0 + 14);
+                }
+
+                // Linia poziomu energii całkowitej E
+                const effectiveE = Math.max(E, vMin);
+                const yE = Math.min(height - padB, Math.max(padT, mapY(effectiveE)));
+                pCtx.strokeStyle = "#f59e0b";
+                pCtx.lineWidth = 2;
+                pCtx.beginPath();
+                pCtx.moveTo(padL, yE);
+                pCtx.lineTo(width - padR, yE);
+                pCtx.stroke();
+
+                pCtx.fillStyle = "#f59e0b";
+                pCtx.font = "600 12px monospace";
+                pCtx.fillText(`E = ${effectiveE.toFixed(2)}`, padL + 8, yE - 7);
+
+                // Wyznaczanie punktów zwrotnych (rozwiązanie równania kwadratowego E*r^2 + GM*r - L^2/2 = 0)
+                if (effectiveE >= vMin) {
+                    if (Math.abs(effectiveE) < 1e-4) {
+                        // Przypadek paraboliczny E = 0 => r_min = L^2 / (2*GM)
+                        const rTurn = (L * L) / (2 * GM);
+                        if (rTurn >= rMinDomain && rTurn <= rMaxDomain) {
+                            const xt = mapX(rTurn);
+                            pCtx.fillStyle = "#fb7185";
+                            pCtx.beginPath();
+                            pCtx.arc(xt, yE, 6, 0, Math.PI * 2);
+                            pCtx.fill();
+                            pCtx.fillText("r_min", xt - 14, yE - 12);
+                        }
+                    } else {
+                        const disc = GM * GM + 2 * effectiveE * L * L;
+                        if (disc >= 0) {
+                            const sqrtD = Math.sqrt(disc);
+                            const r1 = (-GM + sqrtD) / (2 * effectiveE);
+                            const r2 = (-GM - sqrtD) / (2 * effectiveE);
+                            const roots = [r1, r2].filter(r => r > 0).sort((a, b) => a - b);
+
+                            // Podświetlenie dozwolonego obszaru ruchu radialnego
+                            if (roots.length === 2 && effectiveE < 0) {
+                                const xPeri = mapX(Math.max(rMinDomain, roots[0]));
+                                const xApo = mapX(Math.min(rMaxDomain, roots[1]));
+                                pCtx.fillStyle = "rgba(245, 158, 11, 0.14)";
+                                pCtx.fillRect(xPeri, yE - 6, Math.max(0, xApo - xPeri), 12);
+                            }
+
+                            roots.forEach((rt, idx) => {
+                                if (rt >= rMinDomain && rt <= rMaxDomain) {
+                                    const xt = mapX(rt);
+                                    pCtx.fillStyle = "#fb7185";
+                                    pCtx.beginPath();
+                                    pCtx.arc(xt, yE, 5.5, 0, Math.PI * 2);
+                                    pCtx.fill();
+                                    pCtx.fillStyle = "#fda4af";
+                                    pCtx.font = "600 11px sans-serif";
+                                    pCtx.fillText(idx === 0 ? "Perycentrum" : "Apocentrum", xt - 26, yE + 18);
+                                }
+                            });
+                        }
+                    }
+                }
+
+                pCtx.restore();
+            }
+
+            [sliderPotL, sliderPotM, sliderPotE].forEach(el => el.addEventListener("input", drawPotentialChart));
+            window.addEventListener("resize", drawPotentialChart);
+            drawPotentialChart();
+
+            /* ==================================================================
+               MODUŁ 5: PROBLEM TRZECH CIAŁ (INTEGRATOR RUNGEGO-KUTTY 4. RZĘDU)
+               ================================================================== */
+            const threeCanvas = document.getElementById("threeBodyCanvas");
+            const tCtx = threeCanvas.getContext("2d");
+
+            const presetButtons = document.querySelectorAll(".preset-btn");
+            const sliderPerturb = document.getElementById("sliderPerturb");
+            const chkGhostShadow = document.getElementById("chkGhostShadow");
+            const btnThreeBodyToggle = document.getElementById("btnThreeBodyToggle");
+            const btnThreeBodyReset = document.getElementById("btnThreeBodyReset");
+
+            const threeBodyState = {
+                preset: "figure8",
+                running: true,
+                perturb: 0.002,
+                primary: [],
+                shadow: []
+            };
+
+            // Predefiniowane warunki początkowe (klasyczne rozwiązania problemu 3 ciał)
+            function getPresetBodies(name, perturbX = 0) {
+                if (name === "figure8") {
+                    // Słynne rozwiązanie ósemkowe Chencinera-Montgomery'ego (1993/2000)
+                    const vx3 = -0.93240737;
+                    const vy3 = -0.86473146;
+                    return [
+                        { m: 1, x: -0.97000436 + perturbX, y: 0.24308753, vx: -vx3 / 2, vy: -vy3 / 2, color: "#f59e0b", trail: [] },
+                        { m: 1, x: 0.97000436, y: -0.24308753, vx: -vx3 / 2, vy: -vy3 / 2, color: "#38bdf8", trail: [] },
+                        { m: 1, x: 0, y: 0, vx: vx3, vy: vy3, color: "#34d399", trail: [] }
+                    ];
+                } else if (name === "lagrange") {
+                    // Trójkąt równoboczny Lagrange'a w ruchu obrotowym
+                    const r = 0.85;
+                    const omega = Math.sqrt(3 / Math.pow(r * Math.sqrt(3), 3)) * 1.45;
+                    return [0, 1, 2].map((i, idx) => {
+                        const ang = (i * 2 * Math.PI) / 3;
+                        const x = r * Math.cos(ang) + (idx === 0 ? perturbX : 0);
+                        const y = r * Math.sin(ang);
+                        return {
+                            m: 1,
+                            x,
+                            y,
+                            vx: -omega * y,
+                            vy: omega * x,
+                            color: ["#f59e0b", "#38bdf8", "#34d399"][i],
+                            trail: []
+                        };
+                    });
+                } else {
+                    // Klasyczny chaotyczny problem pitagorejski / nierówne masy
+                    return [
+                        { m: 1.3, x: -0.7 + perturbX, y: 0.2, vx: 0.15, vy: -0.45, color: "#f59e0b", trail: [] },
+                        { m: 1.0, x: 0.75, y: 0.15, vx: -0.1, vy: 0.52, color: "#38bdf8", trail: [] },
+                        { m: 0.8, x: 0.0, y: -0.65, vx: -0.12, vy: -0.08, color: "#fb7185", trail: [] }
+                    ];
+                }
+            }
+
+            function resetThreeBody() {
+                threeBodyState.perturb = parseFloat(sliderPerturb.value);
+                document.getElementById("valPerturb").textContent = `${threeBodyState.perturb.toFixed(4)} j.`;
+                threeBodyState.primary = getPresetBodies(threeBodyState.preset, 0);
+                threeBodyState.shadow = getPresetBodies(threeBodyState.preset, threeBodyState.perturb);
+            }
+
+            presetButtons.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    presetButtons.forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    threeBodyState.preset = btn.dataset.preset;
+                    resetThreeBody();
+                });
+            });
+
+            sliderPerturb.addEventListener("input", resetThreeBody);
+            btnThreeBodyReset.addEventListener("click", resetThreeBody);
+
+            btnThreeBodyToggle.addEventListener("click", () => {
+                threeBodyState.running = !threeBodyState.running;
+                btnThreeBodyToggle.textContent = threeBodyState.running ? "Pauza" : "Wznów";
+            });
+
+            // Obliczanie przyspieszeń grawitacyjnych z wygładzaniem zderzeń (softening)
+            function computeAccelerations(state) {
+                const n = state.length;
+                const acc = Array.from({ length: n }, () => ({ ax: 0, ay: 0 }));
+                const eps2 = 0.0025; // parametr wygładzania unikający osobliwości przy bliskich przelotach
+
+                for (let i = 0; i < n; i++) {
+                    for (let j = i + 1; j < n; j++) {
+                        const dx = state[j].x - state[i].x;
+                        const dy = state[j].y - state[i].y;
+                        const distSq = dx * dx + dy * dy + eps2;
+                        const invDist3 = 1 / (distSq * Math.sqrt(distSq));
+
+                        acc[i].ax += state[j].m * dx * invDist3;
+                        acc[i].ay += state[j].m * dy * invDist3;
+                        acc[j].ax -= state[i].m * dx * invDist3;
+                        acc[j].ay -= state[i].m * dy * invDist3;
+                    }
+                }
+                return acc;
+            }
+
+            // Pojedynczy krok integracji Rungego-Kutty 4. rzędu (RK4)
+            function stepRK4(bodies, dt) {
+                const s0 = bodies.map(b => ({ m: b.m, x: b.x, y: b.y, vx: b.vx, vy: b.vy }));
+                const a1 = computeAccelerations(s0);
+
+                const s2 = s0.map((b, i) => ({
+                    m: b.m,
+                    x: b.x + 0.5 * dt * b.vx,
+                    y: b.y + 0.5 * dt * b.vy,
+                    vx: b.vx + 0.5 * dt * a1[i].ax,
+                    vy: b.vy + 0.5 * dt * a1[i].ay
+                }));
+                const a2 = computeAccelerations(s2);
+
+                const s3 = s0.map((b, i) => ({
+                    m: b.m,
+                    x: b.x + 0.5 * dt * s2[i].vx,
+                    y: b.y + 0.5 * dt * s2[i].vy,
+                    vx: b.vx + 0.5 * dt * a2[i].ax,
+                    vy: b.vy + 0.5 * dt * a2[i].ay
+                }));
+                const a3 = computeAccelerations(s3);
+
+                const s4 = s0.map((b, i) => ({
+                    m: b.m,
+                    x: b.x + dt * s3[i].vx,
+                    y: b.y + dt * s3[i].vy,
+                    vx: b.vx + dt * a3[i].ax,
+                    vy: b.vy + dt * a3[i].ay
+                }));
+                const a4 = computeAccelerations(s4);
+
+                bodies.forEach((b, i) => {
+                    b.x += (dt / 6) * (s0[i].vx + 2 * s2[i].vx + 2 * s3[i].vx + s4[i].vx);
+                    b.y += (dt / 6) * (s0[i].vy + 2 * s2[i].vy + 2 * s3[i].vy + s4[i].vy);
+                    b.vx += (dt / 6) * (a1[i].ax + 2 * a2[i].ax + 2 * a3[i].ax + a4[i].ax);
+                    b.vy += (dt / 6) * (a1[i].ay + 2 * a2[i].ay + 2 * a3[i].ay + a4[i].ay);
+                });
+            }
+
+            resetThreeBody();
+
+            function renderThreeBody() {
+                const { width, height, dpr } = resizeCanvasToDisplaySize(threeCanvas);
+                tCtx.save();
+                tCtx.scale(dpr, dpr);
+
+                tCtx.fillStyle = "#05070c";
+                tCtx.fillRect(0, 0, width, height);
+
+                const cx = width * 0.5;
+                const cy = height * 0.5;
+                const scale = Math.min(width, height) * 0.34;
+
+                if (threeBodyState.running) {
+                    const subSteps = 6;
+                    const dt = 0.0045;
+                    for (let s = 0; s < subSteps; s++) {
+                        stepRK4(threeBodyState.primary, dt);
+                        stepRK4(threeBodyState.shadow, dt);
+                    }
+
+                    // Zapisywanie śladów
+                    threeBodyState.primary.forEach(b => {
+                        b.trail.push({ x: b.x, y: b.y });
+                        if (b.trail.length > 140) b.trail.shift();
+                    });
+                    threeBodyState.shadow.forEach(b => {
+                        b.trail.push({ x: b.x, y: b.y });
+                        if (b.trail.length > 140) b.trail.shift();
+                    });
+                }
+
+                // Obliczanie rozbieżności (dywergencji) między układem głównym a zaburzonym
+                let divergence = 0;
+                for (let i = 0; i < 3; i++) {
+                    const p = threeBodyState.primary[i];
+                    const sh = threeBodyState.shadow[i];
+                    divergence += Math.hypot(p.x - sh.x, p.y - sh.y);
+                }
+                document.getElementById("hudDivergence").textContent = divergence.toFixed(4);
+
+                // Rysowanie układu bliźniaczego (efekt motyla)
+                if (chkGhostShadow.checked) {
+                    tCtx.save();
+                    tCtx.setLineDash([3, 3]);
+                    threeBodyState.shadow.forEach(b => {
+                        if (b.trail.length > 1) {
+                            tCtx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+                            tCtx.lineWidth = 1.2;
+                            tCtx.beginPath();
+                            b.trail.forEach((pt, idx) => {
+                                const sx = cx + pt.x * scale;
+                                const sy = cy - pt.y * scale;
+                                if (idx === 0) tCtx.moveTo(sx, sy);
+                                else tCtx.lineTo(sx, sy);
+                            });
+                            tCtx.stroke();
+                        }
+
+                        tCtx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+                        tCtx.lineWidth = 1.5;
+                        tCtx.beginPath();
+                        tCtx.arc(cx + b.x * scale, cy - b.y * scale, 5, 0, Math.PI * 2);
+                        tCtx.stroke();
+                    });
+                    tCtx.restore();
+                }
+
+                // Rysowanie głównego układu trzech ciał
+                threeBodyState.primary.forEach(b => {
+                    if (b.trail.length > 1) {
+                        for (let i = 1; i < b.trail.length; i++) {
+                            const alpha = (i / b.trail.length) * 0.75;
+                            tCtx.strokeStyle = b.color;
+                            tCtx.globalAlpha = alpha;
+                            tCtx.lineWidth = 2.2;
+                            tCtx.beginPath();
+                            tCtx.moveTo(cx + b.trail[i - 1].x * scale, cy - b.trail[i - 1].y * scale);
+                            tCtx.lineTo(cx + b.trail[i].x * scale, cy - b.trail[i].y * scale);
+                            tCtx.stroke();
+                        }
+                        tCtx.globalAlpha = 1;
+                    }
+
+                    const bx = cx + b.x * scale;
+                    const by = cy - b.y * scale;
+
+                    tCtx.fillStyle = b.color;
+                    tCtx.shadowColor = b.color;
+                    tCtx.shadowBlur = 14;
+                    tCtx.beginPath();
+                    tCtx.arc(bx, by, 6.5 * Math.sqrt(b.m), 0, Math.PI * 2);
+                    tCtx.fill();
+                    tCtx.shadowBlur = 0;
+                });
+
+                tCtx.restore();
+                requestAnimationFrame(renderThreeBody);
+            }
+            requestAnimationFrame(renderThreeBody);
+
+            /* ==================================================================
+               MODUŁ 6: INTERAKTYWNY SPRAWDZIAN WIEDZY (QUIZ)
+               ================================================================== */
+            document.querySelectorAll(".quiz-card").forEach(card => {
+                const options = card.querySelectorAll(".quiz-opt");
+                const feedback = card.querySelector(".quiz-feedback");
+
+                options.forEach(opt => {
+                    opt.addEventListener("click", () => {
+                        const isCorrect = opt.dataset.correct === "true";
+                        options.forEach(btn => {
+                            btn.disabled = true;
+                            if (btn.dataset.correct === "true") {
+                                btn.classList.add("correct");
+                            }
+                        });
+                        if (!isCorrect) {
+                            opt.classList.add("wrong");
+                        }
+                        feedback.classList.add("show");
+                    });
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
